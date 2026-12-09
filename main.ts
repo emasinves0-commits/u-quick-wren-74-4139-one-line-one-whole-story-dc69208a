@@ -1,0 +1,84 @@
+// One Line, One Whole Story
+//
+// The bounty asks for one line holding a complete tiny story: someone
+// in it, something changing, and an ending that lands. The whole text
+// must fit the gate: UTF-8, 1 to 240 characters, not only whitespace.
+// This program checks the line against that gate and against the
+// story shape the judge rewards, then writes it to /output/entry.txt,
+// exactly as it would be judged: no trailing newline, no decoration.
+
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+// The entry. Marta sells crossings for thirty years and never takes
+// one. The turn is the route's cancellation: the door she guarded is
+// about to vanish, so she does the one thing her habit forbade — she
+// buys the last ticket herself. The ending re-lights the opening:
+// the far shore was only ever a rumor to the woman who sold it, and
+// staying on deck until it stops being one is the whole crossing.
+const ENTRY =
+  "For thirty years Marta sold ferry tickets and never once crossed; the morning the route was cancelled, she bought the last ticket herself, punched it, and stayed on deck until the far shore stopped being a rumor.";
+
+const GATE_MIN = 1;
+const GATE_MAX = 240;
+
+// Count what the gate counts: Unicode code points, so an em dash is
+// one character here even though it is three bytes on disk.
+function charCount(text: string): number {
+  return [...text].length;
+}
+
+function byteCount(text: string): number {
+  return Buffer.byteLength(text, "utf8");
+}
+
+// Refuse to write anything the sealed scorer would mark invalid.
+// Failing loudly here is better than shipping a silent zero.
+function assertGate(text: string): void {
+  if (text.trim() === "") {
+    throw new Error("entry is blank; the gate needs real text");
+  }
+  const n = charCount(text);
+  if (n < GATE_MIN || n > GATE_MAX) {
+    throw new Error(`entry is ${n} characters; the gate allows ${GATE_MIN}-${GATE_MAX}`);
+  }
+}
+
+// The judge's first criterion is wholeness: character, turn, ending.
+// A one-line story needs at least two beats, so require the hinge
+// punctuation that separates the before from the after, and require
+// the line to end on a full stop — a story that trails off without
+// closing is a fragment, and fragments lose to whole stories.
+function assertStoryShape(text: string): void {
+  const hinge = text.search(/[;:—]/);
+  if (hinge === -1) {
+    throw new Error("entry has no hinge between its before and its after; a story needs a turn");
+  }
+  const before = text.slice(0, hinge).trim();
+  const after = text.slice(hinge + 1).trim();
+  if (before === "" || after === "") {
+    throw new Error("one side of the hinge is empty; the turn needs both a before and an after");
+  }
+  if (!/[.!?]$/.test(text.trim())) {
+    throw new Error("entry does not close with a full stop; the ending has to land");
+  }
+}
+
+function outputPath(): string {
+  const dir = process.env.OUTPUT_DIR ?? "/output";
+  mkdirSync(dir, { recursive: true });
+  return join(dir, "entry.txt");
+}
+
+function main(): void {
+  assertGate(ENTRY);
+  assertStoryShape(ENTRY);
+  const file = outputPath();
+  writeFileSync(file, ENTRY, "utf8");
+  console.log(`entry written to ${file}`);
+  console.log(ENTRY);
+  console.log(`characters: ${charCount(ENTRY)} / ${GATE_MAX}`);
+  console.log(`bytes: ${byteCount(ENTRY)}`);
+}
+
+main();
