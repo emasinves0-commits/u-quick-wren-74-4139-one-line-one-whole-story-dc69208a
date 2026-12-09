@@ -7,17 +7,19 @@
 // story shape the judge rewards, then writes it to /output/entry.txt,
 // exactly as it would be judged: no trailing newline, no decoration.
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-// The entry. Marta sells crossings for thirty years and never takes
-// one. The turn is the route's cancellation: the door she guarded is
-// about to vanish, so she does the one thing her habit forbade — she
-// buys the last ticket herself. The ending re-lights the opening:
-// the far shore was only ever a rumor to the woman who sold it, and
-// staying on deck until it stops being one is the whole crossing.
+// The entry. Marta sells crossings for thirty years from the little
+// window and never takes one. The turn is the route's cancellation:
+// the door she guarded is about to vanish, so she does the one thing
+// her habit forbade — she buys the last ticket and punches it
+// herself, the ritual of her working life finally performed for her
+// own crossing. The ending re-lights the opening: the far shore was
+// only ever a rumor to the woman who sold it, and staying on deck
+// until it stops being one is the whole crossing.
 const ENTRY =
-  "For thirty years Marta sold ferry tickets and never once crossed; the morning the route was cancelled, she bought the last ticket herself, punched it, and stayed on deck until the far shore stopped being a rumor.";
+  "For thirty years Marta sold ferry tickets from the little window and never once crossed; the morning the route was cancelled, she bought the last ticket, punched it herself, and stayed on deck until the far shore stopped being a rumor.";
 
 const GATE_MIN = 1;
 const GATE_MAX = 240;
@@ -65,7 +67,7 @@ function assertStoryShape(text: string): void {
 }
 
 function outputPath(): string {
-  const dir = process.env.OUTPUT_DIR ?? "/output";
+  const dir = process.env.MAKEFUN_OUTPUT_DIR ?? process.env.OUTPUT_DIR ?? "/output";
   mkdirSync(dir, { recursive: true });
   return join(dir, "entry.txt");
 }
@@ -75,6 +77,7 @@ function main(): void {
   assertStoryShape(ENTRY);
   const file = outputPath();
   writeFileSync(file, ENTRY, "utf8");
+  chmodSync(file, 0o644);
   console.log(`entry written to ${file}`);
   console.log(ENTRY);
   console.log(`characters: ${charCount(ENTRY)} / ${GATE_MAX}`);
