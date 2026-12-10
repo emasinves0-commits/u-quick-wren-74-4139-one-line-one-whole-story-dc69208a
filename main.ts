@@ -20,7 +20,7 @@ import { join } from "node:path";
 // reversed. The act is concrete — a child climbing onto the bench
 // and playing — not a metaphor.
 const ENTRY =
-  "\"Again,\" the piano teacher said, four thousand times, to other people's children; the night her hands shook too hard to play, her smallest student climbed up, played it wrong, and said, \"Again.\"";
+  "\"Again,\" the piano teacher said, four thousand times, to other people's children; the night her hands shook too hard to play, her smallest student climbed up, played it wrong, and turned to her: \"Again.\"";
 
 const GATE_MIN = 1;
 const GATE_MAX = 240;
